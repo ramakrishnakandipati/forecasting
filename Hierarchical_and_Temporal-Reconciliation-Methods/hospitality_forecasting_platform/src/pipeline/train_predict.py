@@ -21,6 +21,7 @@ from src.features.engineering import FEATURE_NAMES, Store, build_features, open_
 from src.models.deep_forecaster import DeepDemand
 from src.models.ensemble import blend_weights, residuals_by_band
 from src.models.gbm_forecaster import LGBDemand, XGBDemand, XGBRate
+from src.pipeline.flow import build_flow
 from src.reconciliation import hierarchy as H
 from src.reconciliation.mint import METHODS, reconcile_pickup, shrinkage_covariance
 from src.reconciliation.volume_rate import coherence_audit, volume_rate
@@ -149,10 +150,10 @@ def evaluate(store: Store, o, h, model_pickup, weights, adr, covariances, propor
     true_rev = _node_totals(panel.demand_rev)[t].T
     base_pickup = np.tensordot(weights, model_pickup, axes=1)
 
-    table, audits, finals = [], {}, {}
+    table, audits, finals, outputs = [], {}, {}, {}
     for method in ("base", *METHODS):
         rn, rev, rate = assemble(store, o, h, base_pickup, adr, method, covariances, proportions)
-        finals[method] = rn
+        finals[method], outputs[method] = rn, (rn, rev, rate)
         audits[method] = coherence_audit(rn, rev, rate)
         for level, name in [*H.LEVEL_NAMES.items(), (None, "All nodes")]:
             rows = slice(None) if level is None else H.NODE_LEVEL == level
@@ -174,8 +175,9 @@ def evaluate(store: Store, o, h, model_pickup, weights, adr, covariances, propor
 
     node_rows = [{"node": node, **{m: accuracy(true_rn[i], finals[m][i])["wape"] for m in finals}}
                  for i, node in enumerate(H.NODE_NAMES)]
-    return {"levels": table, "models_open_cells": models, "node_wape": node_rows,
-            "coherence": audits, "test_pairs": int(len(o))}
+    metrics = {"levels": table, "models_open_cells": models, "node_wape": node_rows,
+               "coherence": audits, "test_pairs": int(len(o))}
+    return metrics, candidates, outputs
 
 
 def _node_totals(by_segment: np.ndarray) -> np.ndarray:
@@ -263,7 +265,10 @@ def run(n_days: int = settings.N_DAYS, capacity: int = settings.CAPACITY,
     o, h = make_pairs(test_origins, n - 1, settings.MAX_HORIZON)
     model_pickup, adr = ensemble.predict(store, o, h)
     proportions = topdown_proportions(store, test_start)
-    metrics = evaluate(store, o, h, model_pickup, weights, adr, covariances, proportions)
+    metrics, candidates, outputs = evaluate(store, o, h, model_pickup, weights, adr, covariances,
+                                            proportions)
+    flow = build_flow(store, restated, o, h, candidates, outputs, _node_totals(panel.demand),
+                      _node_totals(panel.demand_rev))
     metrics["unconstraining"] = unconstraining_report(panel, restated)
 
     progress("training production models on full history")
@@ -295,6 +300,7 @@ def run(n_days: int = settings.N_DAYS, capacity: int = settings.CAPACITY,
         model.save(staging / f"model_{model.name}.{suffix}")
     final.adr.save(staging / "model_adr.json")
     (staging / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    (staging / "flow.json").write_text(json.dumps(flow))
 
     meta = {
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

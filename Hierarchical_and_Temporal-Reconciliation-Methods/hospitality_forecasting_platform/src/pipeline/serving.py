@@ -79,7 +79,7 @@ class ForecastService:
             sold = min(demand, capacity)
             revenue = float(rev[0, j]) * (sold / demand if demand > 0 else 0.0)
             occupancy = sold / capacity
-            level, advice = next((lv, a) for floor, lv, a in settings.STAFFING_LEVELS if occupancy >= floor)
+            level, advice = settings.staffing_level(occupancy)
             out.append({
                 "date": str(art["stay_dates"][i]), "unconstrained_demand": demand,
                 "rooms_sold": sold, "occupancy": occupancy, "revpar": revenue / capacity,
@@ -219,6 +219,14 @@ class ForecastService:
         return {"band": list(settings.HORIZON_BANDS[band]), "nodes": [H.NODE_NAMES[r] for r in rows],
                 "correlation": (w / np.outer(sd, sd)).tolist(), "shrinkage": cov["shrinkage"][band],
                 "residual_samples": cov["residual_samples"][band]}
+
+    def flow(self) -> dict:
+        """Stage-by-stage trace of the example dates and metrics over all test pairs."""
+        art = self.load()
+        path = self.dir / "flow.json"
+        if not path.exists():
+            raise NotTrainedError("These artifacts predate the end-to-end flow. Retrain the model.")
+        return {**json.loads(path.read_text()), "metrics": art["metrics"], "meta": art["meta"]}
 
     def metrics(self) -> dict:
         art = self.load()

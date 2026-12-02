@@ -96,6 +96,19 @@ def test_reconcile_endpoint(client):
     assert body["max_coherence_error"] < 1e-9
 
 
+def test_flow_examples(client):
+    body = client.get("/api/v1/flow").get_json()
+    examples = body["examples"]
+    assert len(examples) == 2 and examples[0]["stay_date"] != examples[1]["stay_date"]
+    for ex in examples:
+        assert ex["horizon"] == {"A": 7, "B": 45}[ex["key"]]
+        methods = {m["method"]: m for m in ex["methods"]}
+        assert all(methods[m]["coherent"] for m in ("mint", "bottom_up", "top_down"))
+        assert ex["data"]["booked"] <= ex["data"]["capacity"] + 1e-6
+        assert abs(ex["data"]["true_demand"] - ex["actual"]["property_rn"]) < 1e-6
+    assert {r["method"] for r in body["overall"]["operations"]} == {"base", "mint", "bottom_up", "top_down"}
+
+
 def test_metrics(client):
     body = client.get("/api/v1/metrics").get_json()
     assert {r["method"] for r in body["levels"]} == {"base", "mint", "bottom_up", "top_down"}

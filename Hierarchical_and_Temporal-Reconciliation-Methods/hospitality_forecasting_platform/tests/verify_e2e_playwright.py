@@ -1,4 +1,4 @@
-"""End-to-end check: start API and UI, drive all five tabs, check Swagger, save screenshots.
+"""End-to-end check: start API and UI, drive every tab and flow stage, check Swagger, save screenshots.
 
 Run:  python tests/verify_e2e_playwright.py     (trains first if there are no artifacts)
 """
@@ -56,9 +56,34 @@ def shoot(page, name: str):
     page.set_viewport_size({"width": 1500, "height": 900})
 
 
+FLOW_STAGES = [("1 · Data", "06_flow_1_data", "Pickup to come"),
+               ("2 · Unconstraining", "07_flow_2_unconstraining", "Censored cells"),
+               ("3 · Features", "08_flow_3_features", "Pace vs. usual"),
+               ("4 · Base forecast", "09_flow_4_forecast", "Ensemble forecast"),
+               ("5 · Reconciliation", "10_flow_5_reconciliation", "Lowest WAPE on this date"),
+               ("6 · Revenue", "11_flow_6_revenue", "MinT room nights"),
+               ("7 · Operations", "12_flow_7_operations", "Actual occupancy"),
+               ("Overall metrics", "13_flow_8_overall", "Operations stage")]
+
+
+def capture_flow(page):
+    """Open every stage of the flow tab; stages 1-7 must show both examples."""
+    page.get_by_role("tab", name="End-to-End Flow").click()
+    for label, name, marker in FLOW_STAGES:
+        page.get_by_role("tab", name=label).click()
+        expect(page.get_by_text(marker).filter(visible=True).first).to_be_visible(timeout=60000)
+        if label != "Overall metrics":
+            for key in ("A", "B"):
+                heading = page.get_by_role("heading", name=re.compile(f"Example {key}:"))
+                expect(heading.filter(visible=True).first).to_be_visible()
+        shoot(page, name)
+        assert page.locator('[data-testid="stException"]').count() == 0, f"exception on {label}"
+        print(f"flow stage OK: {label}")
+
+
 def main() -> int:
-    settings.SCREENSHOT_DIR.mkdir(exist_ok=True)
-    if not (settings.ARTIFACT_DIR / "meta.json").exists():
+    settings.SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    if not (settings.ARTIFACT_DIR / "flow.json").exists():
         subprocess.run([sys.executable, "-m", "src.pipeline.train_predict"], cwd=ROOT, check=True)
 
     api_port, ui_port = free_port(), free_port()
@@ -111,6 +136,7 @@ def main() -> int:
                 shoot(page, name)
                 assert page.locator('[data-testid="stException"]').count() == 0, f"exception on {label}"
                 print(f"tab OK: {label}")
+            capture_flow(page)
             assert not errors, errors
             browser.close()
         print(f"screenshots saved to {settings.SCREENSHOT_DIR}")

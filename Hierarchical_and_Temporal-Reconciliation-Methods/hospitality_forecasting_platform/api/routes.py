@@ -277,6 +277,18 @@ def metrics():
     return jsonify(_service().metrics())
 
 
+@bp.get("/flow")
+def flow():
+    """End-to-end trace of two out-of-sample examples with metrics at each stage.
+    ---
+    tags: [evaluation]
+    responses:
+      200: {description: Examples and overall metrics}
+      409: {description: Model not trained}
+    """
+    return jsonify(_service().flow())
+
+
 @bp.get("/history")
 def history():
     """Property-level constrained vs. EM-unconstrained demand history.

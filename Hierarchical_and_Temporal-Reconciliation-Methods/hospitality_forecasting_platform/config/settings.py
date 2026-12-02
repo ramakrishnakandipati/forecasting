@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_DIR = Path(os.environ.get("HFP_ARTIFACTS", ROOT / "artifacts"))
-SCREENSHOT_DIR = ROOT / "screenshots"
+SCREENSHOT_DIR = ROOT / "outputs" / "screenshots"
 
 SEGMENTS = ["Transient", "Corporate", "Group", "OTA"]
 BUCKETS = ["0-7d", "8-30d", "31-90d", "90d+"]
@@ -52,6 +52,11 @@ API_HOST = os.environ.get("HFP_API_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("HFP_API_PORT", "5000"))
 API_URL = os.environ.get("HFP_API_URL", f"http://{API_HOST}:{API_PORT}")
 UI_PORT = int(os.environ.get("HFP_UI_PORT", "8501"))
+
+
+def staffing_level(occupancy: float):
+    """(level, guidance) for an occupancy fraction."""
+    return next((level, advice) for floor, level, advice in STAFFING_LEVELS if occupancy >= floor)
 
 
 def detect_device(use_gpu: bool = True) -> str:

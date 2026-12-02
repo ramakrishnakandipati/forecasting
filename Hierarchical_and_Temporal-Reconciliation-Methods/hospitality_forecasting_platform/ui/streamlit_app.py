@@ -11,6 +11,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import settings  # noqa: E402
+from ui.flow_tab import render_flow  # noqa: E402
 
 st.set_page_config(page_title="Hospitality Revenue Workbench", layout="wide")
 
@@ -76,7 +77,13 @@ with st.sidebar:
         st.caption(f"Forecast origin {meta['forecast_origin']} · capacity {meta['capacity']} rooms")
 
 tabs = st.tabs(["Property Overview", "Pricing Matrix", "Reconciliation Audit", "What-If Simulator",
-                "Model & GPU"])
+                "Model & GPU", "End-to-End Flow"])
+
+with tabs[5]:
+    if ready:
+        render_flow(call("flow"), show)
+    else:
+        st.info("Train a model to see the end-to-end flow.")
 
 if ready:
     result = call("forecast", {"method": method, **window})
