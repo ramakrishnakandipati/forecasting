@@ -1,0 +1,2 @@
+# Linux / WSL2 with an NVIDIA GPU. Install after requirements.txt.
+jax[cuda12]==0.12.1

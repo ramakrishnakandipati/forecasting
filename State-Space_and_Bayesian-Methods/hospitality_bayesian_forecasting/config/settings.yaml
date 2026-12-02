@@ -1,0 +1,38 @@
+data:
+  start_date: "2026-03-01"
+  n_stay_days: 365
+  history_days: 275
+  max_lead: 120
+  capacity: 300
+  seed: 42
+  renovation: {enabled: true, start_day: 90, duration: 30}
+  competitor: {enabled: true, start_day: 200}
+  events: {enabled: true, start_days: [40, 150, 240, 300], duration: 3}
+kalman:
+  phi: 0.90
+  q_level: 0.001
+  q_trend: 0.000001
+  q_velocity: 0.0002
+bayes:
+  lead_edges: [0, 1, 2, 3, 5, 7, 10, 14, 18, 22, 30, 38, 45, 60, 75, 90, 121]
+  svi_steps: 3000
+  svi_lr: 0.02
+  guide: auto_normal      # auto_normal | low_rank
+  nuts_warmup: 500
+  nuts_samples: 500
+  nuts_chains: 2
+  posterior_draws: 400
+blend:
+  lead_cutoff: 14
+  width: 3.0
+backtest:
+  n_origins: 2
+  horizon: 30
+overbooking:
+  walk_cost: 350.0
+  spoil_cost: 180.0
+api:
+  host: "127.0.0.1"
+  port: 5000
+paths:
+  artifacts: "artifacts"
