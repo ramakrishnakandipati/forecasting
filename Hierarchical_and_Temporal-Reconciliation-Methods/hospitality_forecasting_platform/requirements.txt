@@ -1,0 +1,16 @@
+# Python 3.10+. For CUDA install torch from https://pytorch.org first.
+torch>=2.3
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+xgboost>=2.0
+lightgbm>=4.3
+flask>=3.0
+flask-cors>=4.0
+flasgger>=0.9.7
+requests>=2.31
+streamlit>=1.40
+plotly>=5.22
+pytest>=8.0
+playwright>=1.45
