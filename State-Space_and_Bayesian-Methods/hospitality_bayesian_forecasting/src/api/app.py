@@ -167,6 +167,17 @@ def create_app(service: ForecastingService | None = None) -> Flask:
         """
         return jsonify(svc.diagnostics())
 
+    @app.get("/api/flow")
+    def flow():
+        """Two worked examples traced through every stage, with metrics.
+        ---
+        tags: [forecast]
+        responses:
+          200: {description: Per-stage metrics for examples A and B, plus backtest metrics}
+          409: {description: No trained model}
+        """
+        return jsonify(svc.flow())
+
     @app.post("/api/kalman/nightly-update")
     def nightly():
         """Apply one new booking-date snapshot to the Kalman filter.

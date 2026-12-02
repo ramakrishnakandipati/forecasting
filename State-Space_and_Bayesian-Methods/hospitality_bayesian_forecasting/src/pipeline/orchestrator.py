@@ -20,6 +20,7 @@ from src.models.bayesian_hmc import (Buckets, Posterior, curve_diagnostics, fit_
                                      make_buckets, predict)
 from src.models.ensemble_reconcile import (aggregate_property, blend_draws, finalise,
                                            kalman_weight, quantile_summary)
+from src.pipeline.flow import build_flow
 from src.utils.config import load_settings
 from src.utils.hardware import hardware_status
 from src.utils.metrics import crps_ensemble, evaluate_samples, mae, wape
@@ -54,6 +55,7 @@ class ForecastingService:
         self.posterior: Posterior | None = None
         self.model_meta: dict[str, Any] = {}
         self.jobs: dict[str, dict[str, Any]] = {}
+        self._flow_cache: tuple[tuple, dict[str, Any]] | None = None
         self._jobs_lock = threading.Lock()
         self.hardware = COMPUTE.run(hardware_status)
         COMPUTE.run(self._load)
@@ -144,6 +146,7 @@ class ForecastingService:
             self.data_config = cfg
             # A model trained on other data must not be served.
             self.kalman, self.posterior, self.model_meta = None, None, {}
+            self._flow_cache = None
             for name in ("model.npz", "model.json"):
                 (self.dir / name).unlink(missing_ok=True)
             self._save_data()
@@ -342,6 +345,19 @@ class ForecastingService:
         def work() -> dict[str, Any]:
             data, _, posterior = self._require_model()
             return {**self.model_meta, "curves": curve_diagnostics(posterior, data, self.buckets)}
+
+        return COMPUTE.run(work)
+
+    def flow(self) -> dict[str, Any]:
+        """Two worked out-of-sample examples traced through every stage (cached)."""
+        def work() -> dict[str, Any]:
+            data, _, _ = self._require_model()
+            key = (self.model_meta.get("trained_at"), data.asof_index)
+            if self._flow_cache is None or self._flow_cache[0] != key:
+                result = build_flow(data, self.settings, self.buckets, self._overbooking)
+                result["backtest"] = self.model_meta["metrics"]
+                self._flow_cache = (key, result)
+            return self._flow_cache[1]
 
         return COMPUTE.run(work)
 

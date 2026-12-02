@@ -1,10 +1,11 @@
-"""End-to-end: boot Flask and Streamlit, drive all five tabs, save screenshots.
+"""End-to-end: boot Flask and Streamlit, drive all six tabs, save screenshots.
 
 Run with `pytest tests/test_e2e_playwright.py` after `playwright install chromium`.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -149,6 +150,19 @@ def test_full_workflow(servers):
         press(page, "Calculate overbooking", "Recommended buffer (rooms)")
         press(page, "Simulate scenario", "Change in revenue")
         shoot(page, "05_scenarios")
+
+        open_tab(page, "6. End-to-End Flow")
+        press(page, "Run end-to-end flow", "Example A: Peak date")
+        stages = ["1 Data", "2 Kalman", "3 Bayesian", "4 Blend", "5 Reconcile", "6 Revenue",
+                  "7 Overbooking", "8 Nightly", "9 What-if", "Overall metrics"]
+        for number, stage in enumerate(stages, start=1):
+            open_tab(page, stage)
+            check(page)
+            slug = stage.split(" ", 1)[1].lower().replace("-", "") if stage[0].isdigit() else "overall"
+            shoot(page, f"07_flow_{number:02d}_{slug}")
+        flow = requests.get(servers["api"] + "/api/flow", timeout=600).json()
+        (SHOTS.parent / "flow_metrics.json").write_text(json.dumps(
+            flow, indent=1), encoding="utf-8")
 
         page.goto(servers["api"] + "/apidocs/")
         page.get_by_text("/api/forecast").first.wait_for(timeout=60_000)

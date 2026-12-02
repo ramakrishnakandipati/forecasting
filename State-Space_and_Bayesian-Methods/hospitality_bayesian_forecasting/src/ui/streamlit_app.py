@@ -20,6 +20,7 @@ from plotly.subplots import make_subplots
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.data.generator import SEGMENTS  # noqa: E402
+from src.ui import flow_tab  # noqa: E402
 from src.utils.config import load_settings  # noqa: E402
 
 SETTINGS = load_settings()
@@ -141,7 +142,7 @@ def tab_data(health: dict[str, Any]) -> None:
             "competitor": {"enabled": competitor, "start_day": comp_start},
             "events": {"enabled": events}})
         if result:
-            for key in ("nightly", "forecast", "scenario"):
+            for key in ("nightly", "forecast", "scenario", "flow"):
                 st.session_state.pop(key, None)
             st.session_state.flash = (f"Generated {result['rows']:,} observed snapshots, "
                                       f"as of {result['as_of_date']}. Train a model next.")
@@ -223,6 +224,7 @@ def tab_train(health: dict[str, Any]) -> None:
                     result = None
         if result:
             st.session_state.pop("forecast", None)
+            st.session_state.pop("flow", None)
             st.session_state.flash_train = "Training complete."
             st.rerun()
     if message := st.session_state.pop("flash_train", None):
@@ -514,10 +516,13 @@ def main() -> None:
         st.write(f"**Model:** {health['model']['mode'] if health['model'] else 'none'}")
         st.write(f"**As of:** {health['as_of_date'] or 'n/a'}")
     tabs = st.tabs(["1. Data & Breaks", "2. Training & Diagnostics", "3. Nightly Kalman",
-                    "4. Forecast Fan Charts", "5. Overbooking & Scenarios"])
+                    "4. Forecast Fan Charts", "5. Overbooking & Scenarios",
+                    "6. End-to-End Flow"])
     for tab, render in zip(tabs, (tab_data, tab_train, tab_kalman, tab_forecast, tab_scenario)):
         with tab:
             render(health)
+    with tabs[-1]:
+        flow_tab.render(health, run)
 
 
 main()

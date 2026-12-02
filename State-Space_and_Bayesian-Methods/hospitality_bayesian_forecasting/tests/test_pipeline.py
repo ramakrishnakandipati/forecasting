@@ -268,6 +268,16 @@ def test_api_end_to_end(client, settings):
         "break_type": "renovation", "start_date": start, "duration_days": 10}).get_json()
     assert renovation["impact"]["room_nights"]["p50"] < 0
     assert client.post("/api/simulate-break", json={"break_type": "x", "start_date": start}).status_code == 400
+    flow = client.get("/api/flow").get_json()
+    assert set(flow["examples"]) == {"A", "B"}
+    for example in flow["examples"].values():
+        assert example["origin_date"] < example["stay_date"] <= update["snapshot_date"]
+        assert example["reconcile"]["coherence_gap"] < 1e-3
+        data_stage = example["data"]
+        assert (data_stage["on_books_at_origin"] + data_stage["pickup_to_come"]
+                == pytest.approx(data_stage["final_rooms"]))
+        actual = sum(r["actual"] for r in example["blend"]["segments"])
+        assert actual == pytest.approx(data_stage["final_rooms"])
     assert client.get("/apidocs/").status_code == 200
     assert "/api/forecast" in client.get("/apispec_1.json").get_json()["paths"]
 
