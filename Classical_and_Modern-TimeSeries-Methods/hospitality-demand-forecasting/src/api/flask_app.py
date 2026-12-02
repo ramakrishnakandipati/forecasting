@@ -123,6 +123,12 @@ def create_app(service: InferenceService | None = None) -> Flask:
     def trajectory():
         return jsonify(service.trajectory(body(schemas.TrajectoryRequest)))
 
+    @app.post("/api/v1/forecast/flow")
+    @swag_from(_spec("Stage-by-stage trace of one stay date with metrics at each stage", "forecast",
+                     schemas.FlowResponse, schemas.FlowRequest))
+    def flow():
+        return jsonify(service.flow(body(schemas.FlowRequest)))
+
     @app.post("/api/v1/forecast/batch")
     @swag_from(_spec("Property rollout with hierarchical reconciliation", "forecast",
                      schemas.BatchResponse, schemas.BatchRequest))

@@ -53,16 +53,40 @@ def smoke_test() -> None:
         assert body["trajectory"][-1]["lead_time"] == 0
         assert all(p["p10"] <= p["p50"] + 1e-3 and p["p50"] <= p["p90"] + 1e-3 for p in body["trajectory"])
         print(f"trajectory[{model}]: final={body['final_rooms']:.1f} revenue=${body['total_revenue']:,.0f}")
+    for example in requests.get(f"{API}/api/v1/metadata", timeout=30).json()["flow_examples"]:
+        payload = {k: v for k, v in example.items() if k != "name"}
+        response = requests.post(f"{API}/api/v1/forecast/flow", json=payload, timeout=60)
+        response.raise_for_status()
+        assert response.json()["forecasts"], example
+        print("flow:", example["name"], example["stay_date"])
 
 
 def full_page_shot(page, name: str) -> None:
     """Streamlit scrolls inside its own container, so grow the viewport to the content height."""
     height = page.evaluate("() => document.querySelector('[data-testid=\"stMain\"]').scrollHeight")
-    page.set_viewport_size({"width": 1440, "height": max(900, min(int(height), 2400))})
+    page.set_viewport_size({"width": 1440, "height": max(900, min(int(height), 3200))})
     page.wait_for_timeout(1500)
     page.screenshot(path=str(SCREENSHOTS_DIR / f"{name}.png"))
     page.set_viewport_size({"width": 1440, "height": 900})
     print("captured", name)
+
+
+FLOW_SHOTS = [("1 · Data", "07_flow_1_data", 2), ("2 · Unconstraining", "08_flow_2_unconstraining", 2),
+              ("3 · Features", "09_flow_3_features", 2), ("4 · Forecast", "10_flow_4_forecast", 2),
+              ("5 · Revenue", "11_flow_5_revenue", 2), ("6 · Reconciliation", "12_flow_6_reconciliation", 2),
+              ("7 · Overall", "13_flow_7_overall", 1)]
+
+
+def settle(page, label: str, charts: int, errors: list) -> None:
+    """Wait for the innermost visible tab to render its charts, and record any UI errors."""
+    panel = page.locator('[role="tabpanel"]:visible').last
+    expect(panel.locator(".js-plotly-plot").nth(charts - 1)).to_be_visible(timeout=120_000)
+    expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=120_000)
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(2000)
+    failures = page.locator('[data-testid="stException"], [data-testid="stAlertContentError"]')
+    if failures.count():
+        errors.append(f"{label}: {failures.first.inner_text()[:300]}")
 
 
 def capture() -> None:
@@ -72,16 +96,14 @@ def capture() -> None:
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.goto(UI, wait_until="networkidle")
         expect(page.get_by_role("tab").first).to_be_visible(timeout=120_000)
+        page.get_by_role("tab", name="End-to-End Flow").click()
+        for label, name, charts in FLOW_SHOTS:
+            page.get_by_role("tab", name=label).click()
+            settle(page, label, charts, errors)
+            full_page_shot(page, name)
         for label, name, charts in TABS:
             page.get_by_role("tab", name=label).click()
-            panel = page.locator('[role="tabpanel"]:visible')
-            expect(panel.locator(".js-plotly-plot").nth(charts - 1)).to_be_visible(timeout=120_000)
-            expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=120_000)
-            page.wait_for_load_state("networkidle")
-            page.wait_for_timeout(2000)
-            failures = page.locator('[data-testid="stException"], [data-testid="stAlertContentError"]')
-            if failures.count():
-                errors.append(f"{label}: {failures.first.inner_text()[:300]}")
+            settle(page, label, charts, errors)
             full_page_shot(page, name)
         page.goto(f"{API}/apidocs/", wait_until="networkidle")
         expect(page.locator(".opblock").first).to_be_visible(timeout=60_000)

@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from src.api import schemas
+from src.api.flow import FlowTracer
 from src.config import DATA_DIR, METRICS_DIR, MODELS_DIR, VERSION
 from src.data.synthetic_pms import Panel
 from src.evaluation.backtest import constrain_to_capacity
@@ -36,6 +37,7 @@ class InferenceService:
         self.star = self.suite.em.unconstrain(self.panel)
         self.n = len(self.panel.dates)
         self.summary = json.loads((METRICS_DIR / "run_summary.json").read_text(encoding="utf-8"))
+        self.tracer = FlowTracer(self)
 
     # ------------------------------------------------------------------ helpers
     def _date_index(self, day) -> int:
@@ -108,7 +110,8 @@ class InferenceService:
             properties=props, market_segments=p.segments, models=API_MODELS,
             eval_leads=self.suite.eval_leads, min_stay_date=str(p.dates[0] + self._min_index() * DAY),
             max_stay_date=str(p.dates[-1] + MAX_FUTURE_DAYS * DAY), last_history_date=str(p.dates[-1]),
-            scenarios=self._scenarios()).model_dump(mode="json")
+            scenarios=self._scenarios(), flow_examples=self.tracer.examples(),
+            flow_min_date=self.tracer.first_date, flow_max_date=self.tracer.last_date).model_dump(mode="json")
 
     def _scenarios(self) -> list[dict]:
         p = self.panel
@@ -235,6 +238,20 @@ class InferenceService:
         return [schemas.CompressionPoint(occupancy_pct=float(100 * r / self.panel.capacity[p]),
                                          adr=float(m / n))
                 for r, n, m in zip(rooms[-365:], seg_rooms[-365:], seg_money[-365:]) if n > 0]
+
+    def flow(self, req: schemas.FlowRequest) -> dict:
+        return NATIVE.run(self._flow, req)
+
+    def _flow(self, req) -> dict:
+        panel = self.panel
+        p = self._lookup(req.property_id, panel.properties, "property_id")
+        self._lookup(req.market_segment, panel.segments, "market_segment")
+        if not self.tracer.first_date <= req.stay_date.isoformat() <= self.tracer.last_date:
+            raise ForecastError(f"stay_date must be in the backtest window "
+                                f"{self.tracer.first_date} to {self.tracer.last_date}")
+        s = panel.series_index(req.property_id, req.market_segment)
+        trace = self.tracer.trace(p, s, self._date_index(req.stay_date), req.current_lead_time)
+        return schemas.FlowResponse(**trace).model_dump(mode="json")
 
     def batch(self, req: schemas.BatchRequest) -> dict:
         return NATIVE.run(self._batch, req)

@@ -34,6 +34,30 @@ class BatchRequest(BaseModel):
     reconciliation: Literal["mint", "bottom_up"] = "mint"
 
 
+class FlowRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    property_id: str = Field(examples=["PROP_URBAN_CONV"])
+    market_segment: str = Field(examples=["Transient_BAR"])
+    stay_date: date = Field(examples=["2026-11-18"])
+    current_lead_time: int = Field(30, ge=1, le=90)
+
+
+class FlowResponse(BaseModel):
+    property_id: str
+    market_segment: str
+    stay_date: date
+    lead_time: int
+    data: dict
+    unconstraining: dict
+    features: dict
+    forecasts: list[dict]
+    production_trajectory: list[dict]
+    revenue: dict
+    reconciliation: list[dict]
+    stage_metrics: dict
+
+
 class TrajectoryPoint(BaseModel):
     lead_time: int
     p10: float
@@ -146,3 +170,6 @@ class MetadataResponse(_Meta):
     max_stay_date: date
     last_history_date: date
     scenarios: list[dict]
+    flow_examples: list[dict]
+    flow_min_date: date
+    flow_max_date: date

@@ -128,6 +128,7 @@ sequenceDiagram
 | `GET /api/v1/health` | Status, GPU, VRAM, loaded artifacts, version |
 | `GET /api/v1/metadata` | Properties, segments, capacities, date range, sample scenarios |
 | `POST /api/v1/forecast/trajectory` | Remaining curve with P10/P50/P90, benchmarks, marginal ADR, revenue |
+| `POST /api/v1/forecast/flow` | Stage-by-stage trace of one stay date with metrics |
 | `POST /api/v1/forecast/batch` | Up to 31 stay dates with reconciliation |
 | `GET /api/v1/benchmarks` | Backtest metrics |
 
@@ -275,6 +276,55 @@ Scored against true unconstrained demand, except the last column (capacity-censo
 
 <!-- RESULTS:END -->
 
+## End-to-end flow
+
+The **End-to-End Flow** tab takes two stay dates through every stage side by side:
+
+- **Example A:** a sold-out compression date (urban property, `Transient_BAR`, cutoff t=30).
+- **Example B:** a date that did not sell out (airport property, `Corporate_Neg`, cutoff t=14).
+
+| Stage | What it shows | Metrics at this stage |
+|---|---|---|
+| 1 · Data | Observed booking curve | Rooms sold, occupancy, sell-out lead |
+| 2 · Unconstraining | Observed, EM and true demand | Error before and after EM, for the date and the series |
+| 3 · Features | Model inputs and 8 comparable dates | XGBoost gain importance |
+| 4 · Forecast | Every model's out-of-sample P10/P50/P90 | Date error; segment WMAPE, bias, skill, pinball, coverage |
+| 5 · Revenue | OTB revenue + pickup × marginal ADR | Date revenue error; backtest revenue WMAPE and bias |
+| 6 · Reconciliation | Base, Bottom-Up, MinT and truth | Date error; backtest WMAPE by level |
+| 7 · Overall | All models and both examples together | WMAPE, bias, skill, pinball, coverage, revenue WMAPE |
+
+Stage 4 uses backtest forecasts, so those errors are out of sample. Stages 5 and 6 use the production models, which may have trained on the chosen date. Both examples can be changed in the UI (any date in the backtest window). Two dates illustrate the flow; they cannot rank models.
+
+<!-- EXAMPLES:START -->
+
+| stage | metric | Example A | Example B |
+|---|---|---|---|
+| Setup | Series | PROP_URBAN_CONV / Transient_BAR | PROP_AIRPORT / Corporate_Neg |
+| Setup | Stay date, cutoff | 2026-09-20, t=30 | 2026-06-21, t=14 |
+| 1 Data | Segment rooms sold | 108 | 85 |
+| 1 Data | Property occupancy | 100.0% | 90.3% |
+| 2 Unconstraining | EM estimate / true demand | 114.3 / 161 | 85.0 / 85 |
+| 2 Unconstraining | Error before → after EM (rooms) | 53.0 → 46.7 | 0.0 → 0.0 |
+| 3 Features | On books / comparable pickup to arrival | 67 / 44.9 | 34 / 51.6 |
+| 4 Forecast | ensemble P50 (error, rooms) | 131.5 (29.5) | 87.0 (2.0) |
+| 4 Forecast | nhits P50 (error, rooms) | 132.4 (28.6) | 85.0 (0.0) |
+| 4 Forecast | xgboost P50 (error, rooms) | 119.0 (42.0) | 90.6 (5.6) |
+| 4 Forecast | mult_pickup P50 (error, rooms) | 184.9 (23.9) | 85.2 (0.2) |
+| 5 Revenue | Forecast / actual | $41,839 / $42,615 | $11,495 / $11,503 |
+| 5 Revenue | Error | -1.8% | -0.1% |
+| 6 Reconciliation | Property: base / MinT / true | 395 / 449 / 578 | 267 / 263 / 271 |
+| 6 Reconciliation | Portfolio: base / MinT / true | 850 / 919 / 1062 | 752 / 801 / 818 |
+
+<!-- EXAMPLES:END -->
+
+![Stage 1: data](output/screenshots/07_flow_1_data.png)
+![Stage 2: unconstraining](output/screenshots/08_flow_2_unconstraining.png)
+![Stage 3: features](output/screenshots/09_flow_3_features.png)
+![Stage 4: forecast](output/screenshots/10_flow_4_forecast.png)
+![Stage 5: revenue](output/screenshots/11_flow_5_revenue.png)
+![Stage 6: reconciliation](output/screenshots/12_flow_6_reconciliation.png)
+![Stage 7: overall metrics](output/screenshots/13_flow_7_overall.png)
+
 ## Screenshots
 
 ### Booking curve explorer
@@ -303,7 +353,7 @@ Scored against true unconstrained demand, except the last column (capacity-censo
 | `output/metrics/` | `benchmarks.csv`, `revenue_metrics.csv`, `reconciliation_metrics.csv`, `backtest_forecasts.csv`, `unconstraining.csv`, `run_summary.json` |
 | `output/logs/` | `training_metrics.jsonl`, `evaluation_audit.jsonl`, `flask_api.jsonl` |
 
-Beyond the core layout, `src/models/suite.py` trains and serves all tiers together, `src/api/inference.py` is shared by the API and UI fallback, `src/utils/native_thread.py` keeps native model code on one thread (needed to avoid a Windows crash), and `src/api/schemas.py` holds the request and response models.
+Beyond the core layout, `src/models/suite.py` trains and serves all tiers together, `src/api/inference.py` is shared by the API and UI fallback, `src/api/flow.py` and `src/app/flow_tab.py` implement the end-to-end flow, `src/utils/native_thread.py` keeps native model code on one thread (needed to avoid a Windows crash), and `src/api/schemas.py` holds the request and response models.
 
 ## Limitations
 

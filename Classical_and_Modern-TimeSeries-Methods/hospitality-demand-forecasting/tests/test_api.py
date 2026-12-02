@@ -69,3 +69,25 @@ def test_bad_requests(client, payload, change, status):
 
 def test_non_json_body(client):
     assert client.post("/api/v1/forecast/batch", data="nope").status_code == 400
+
+
+def test_flow_has_two_examples_with_stage_metrics(client):
+    examples = client.get("/api/v1/metadata").get_json()["flow_examples"]
+    assert len(examples) == 2
+    censored = []
+    for example in examples:
+        request = {k: v for k, v in example.items() if k != "name"}
+        body = client.post("/api/v1/forecast/flow", json=request).get_json()
+        censored.append(body["data"]["censored"])
+        assert {f["model"] for f in body["forecasts"]} >= {"ensemble", "mult_pickup", "nhits"}
+        revenue = body["revenue"]
+        assert revenue["forecast_revenue"] == pytest.approx(
+            revenue["otb_revenue"] + revenue["sellable_pickup"] * revenue["marginal_adr"])
+        assert body["stage_metrics"]["models"] and body["stage_metrics"]["reconciliation"]
+    assert censored == [True, False]
+
+
+def test_flow_rejects_dates_outside_backtest(client, payload):
+    request = {k: payload[k] for k in ("property_id", "market_segment")}
+    response = client.post("/api/v1/forecast/flow", json={**request, "stay_date": "2025-06-01"})
+    assert response.status_code == 400

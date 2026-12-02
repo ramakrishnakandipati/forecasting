@@ -1,4 +1,4 @@
-"""Revenue-management workbench: five tabs over the Flask API, with local inference fallback."""
+"""Revenue-management workbench: end-to-end flow and analysis tabs over the Flask API, with local inference fallback."""
 import os
 import sys
 from datetime import date, timedelta
@@ -11,6 +11,7 @@ import plotly.graph_objects as go  # noqa: E402
 import requests  # noqa: E402
 import streamlit as st  # noqa: E402
 
+from src.app import flow_tab  # noqa: E402
 from src.config import METRICS_DIR  # noqa: E402
 from src.utils.logger import read_events  # noqa: E402
 
@@ -42,7 +43,7 @@ def api_online() -> bool:
 
 def call(name: str, payload: dict | None = None) -> dict:
     """Call the Flask API; fall back to the same inference service in-process if unreachable."""
-    path = {"trajectory": "forecast/trajectory", "batch": "forecast/batch"}.get(name, name)
+    path = {"trajectory": "forecast/trajectory", "batch": "forecast/batch", "flow": "forecast/flow"}.get(name, name)
     url = f"{API_URL}/api/v1/{path}"
     try:
         response = requests.get(url, timeout=60) if payload is None else requests.post(url, json=payload, timeout=60)
@@ -53,6 +54,8 @@ def call(name: str, payload: dict | None = None) -> dict:
         try:
             if name == "trajectory":
                 return service.trajectory(schemas.TrajectoryRequest(**payload))
+            if name == "flow":
+                return service.flow(schemas.FlowRequest(**payload))
             if name == "batch":
                 return service.batch(schemas.BatchRequest(**payload))
             return getattr(service, name)()
@@ -332,9 +335,10 @@ def main():
         else:
             st.warning("Flask API offline — using local inference fallback")
         st.caption("All data is synthetic.")
-    tabs = st.tabs(["Booking Curve Explorer", "Revenue & ADR Simulator", "Benchmark Skill Matrix",
+    tabs = st.tabs(["End-to-End Flow", "Booking Curve Explorer", "Revenue & ADR Simulator", "Benchmark Skill Matrix",
                     "Portfolio Reconciliation", "Unconstraining & Telemetry"])
-    renderers = [lambda: tab_curve(meta, scenario), lambda: tab_pricing(meta, scenario), tab_benchmarks,
+    renderers = [lambda: flow_tab.render(meta, cached, cached("benchmarks")),
+                 lambda: tab_curve(meta, scenario), lambda: tab_pricing(meta, scenario), tab_benchmarks,
                  lambda: tab_portfolio(meta), tab_telemetry]
     for tab, render in zip(tabs, renderers):
         with tab:
