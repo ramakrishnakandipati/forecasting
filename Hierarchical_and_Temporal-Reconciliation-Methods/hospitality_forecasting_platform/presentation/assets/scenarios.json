@@ -1,0 +1,305 @@
+{
+  "window": {
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-30"
+  },
+  "origin": "2026-11-30",
+  "scenarios": [
+    {
+      "title": "A conference announces: Group pickup +25%",
+      "segment": "Group",
+      "bucket": "All",
+      "demand_pct": 25,
+      "competitor_rate_pct": 0,
+      "total": {
+        "adr_after": 176.3787138543751,
+        "adr_before": 176.49211518479765,
+        "level": "Property",
+        "node": "Total_Property",
+        "revenue_after": 1018836.9225925066,
+        "revenue_before": 1014936.9781526008,
+        "revenue_delta": 3899.944439905812,
+        "room_nights_after": 5776.416554628563,
+        "room_nights_before": 5750.60804891993,
+        "room_nights_delta": 25.808505708632765
+      },
+      "affected_open_cells": 52,
+      "warning": null,
+      "coherent": true,
+      "occupancy_before": 0.7622519011557498,
+      "occupancy_after": 0.7656182026197473,
+      "segments": [
+        {
+          "adr_after": 196.43363417707332,
+          "adr_before": 196.43363417707332,
+          "level": "Segment",
+          "node": "Transient",
+          "revenue_after": 437665.8844420689,
+          "revenue_before": 437665.8844420689,
+          "revenue_delta": 0.0,
+          "room_nights_after": 2228.0598038905036,
+          "room_nights_before": 2228.0598038905036,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 179.68945366086453,
+          "adr_before": 179.68945366086453,
+          "level": "Segment",
+          "node": "Corporate",
+          "revenue_after": 245041.02377358783,
+          "revenue_before": 245041.02377358783,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1363.6917402846807,
+          "room_nights_before": 1363.6917402846807,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 138.62977968135718,
+          "adr_before": 138.3002132792655,
+          "level": "Segment",
+          "node": "Group",
+          "revenue_after": 139074.06018287432,
+          "revenue_before": 135174.11574296842,
+          "revenue_delta": 3899.9444399058993,
+          "room_nights_after": 1003.2047984389669,
+          "room_nights_before": 977.3962927303326,
+          "room_nights_delta": 25.808505708634357
+        },
+        {
+          "adr_after": 166.79017387982233,
+          "adr_before": 166.7901738798223,
+          "level": "Segment",
+          "node": "OTA",
+          "revenue_after": 197055.95419397557,
+          "revenue_before": 197055.95419397557,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1181.4602120144123,
+          "room_nights_before": 1181.4602120144125,
+          "room_nights_delta": -2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "title": "A competitor cuts rates by 10%",
+      "segment": "All",
+      "bucket": "All",
+      "demand_pct": 0,
+      "competitor_rate_pct": -10,
+      "total": {
+        "adr_after": 176.0411686969681,
+        "adr_before": 176.49211518479765,
+        "level": "Property",
+        "node": "Total_Property",
+        "revenue_after": 976843.4276687622,
+        "revenue_before": 1014936.9781526008,
+        "revenue_delta": -38093.550483838655,
+        "room_nights_after": 5548.948776580043,
+        "room_nights_before": 5750.60804891993,
+        "room_nights_delta": -201.65927233988714
+      },
+      "affected_open_cells": 208,
+      "warning": null,
+      "coherent": true,
+      "occupancy_before": 0.7622519011557498,
+      "occupancy_after": 0.7359203283187364,
+      "segments": [
+        {
+          "adr_after": 196.10271288289343,
+          "adr_before": 196.43363417707332,
+          "level": "Segment",
+          "node": "Transient",
+          "revenue_after": 419815.10564150865,
+          "revenue_before": 437665.8844420689,
+          "revenue_delta": -17850.778800560278,
+          "room_nights_after": 2140.7919322983025,
+          "room_nights_before": 2228.0598038905036,
+          "room_nights_delta": -87.26787159220112
+        },
+        {
+          "adr_after": 179.50055546729143,
+          "adr_before": 179.68945366086453,
+          "level": "Segment",
+          "node": "Corporate",
+          "revenue_after": 234455.8086831513,
+          "revenue_before": 245041.02377358783,
+          "revenue_delta": -10585.21509043654,
+          "room_nights_after": 1306.1564521223656,
+          "room_nights_before": 1363.6917402846807,
+          "room_nights_delta": -57.535288162315055
+        },
+        {
+          "adr_after": 138.19104484550456,
+          "adr_before": 138.3002132792655,
+          "level": "Segment",
+          "node": "Group",
+          "revenue_after": 133926.13352219854,
+          "revenue_before": 135174.11574296842,
+          "revenue_delta": -1247.982220769889,
+          "room_nights_after": 969.1375709035694,
+          "room_nights_before": 977.3962927303326,
+          "room_nights_delta": -8.258721826763121
+        },
+        {
+          "adr_after": 166.52182089688918,
+          "adr_before": 166.7901738798223,
+          "level": "Segment",
+          "node": "OTA",
+          "revenue_after": 188646.37982190377,
+          "revenue_before": 197055.95419397557,
+          "revenue_delta": -8409.574372071802,
+          "room_nights_after": 1132.862821255805,
+          "room_nights_before": 1181.4602120144125,
+          "room_nights_delta": -48.59739075860739
+        }
+      ]
+    },
+    {
+      "title": "Last-minute leisure softens: Transient 0-7d -30%",
+      "segment": "Transient",
+      "bucket": "0-7d",
+      "demand_pct": -30,
+      "competitor_rate_pct": 0,
+      "total": {
+        "adr_after": 175.17043326338,
+        "adr_before": 176.49211518479765,
+        "level": "Property",
+        "node": "Total_Property",
+        "revenue_after": 969392.1282272888,
+        "revenue_before": 1014936.9781526008,
+        "revenue_delta": -45544.84992531198,
+        "room_nights_after": 5533.994008964661,
+        "room_nights_before": 5750.60804891993,
+        "room_nights_delta": -216.61403995526962
+      },
+      "affected_open_cells": 30,
+      "warning": null,
+      "coherent": true,
+      "occupancy_before": 0.7622519011557498,
+      "occupancy_after": 0.7341359129123882,
+      "segments": [
+        {
+          "adr_after": 194.94487077275372,
+          "adr_before": 196.43363417707332,
+          "level": "Segment",
+          "node": "Transient",
+          "revenue_after": 392121.0345167572,
+          "revenue_before": 437665.8844420689,
+          "revenue_delta": -45544.84992531175,
+          "room_nights_after": 2011.4457639352345,
+          "room_nights_before": 2228.0598038905036,
+          "room_nights_delta": -216.61403995526916
+        },
+        {
+          "adr_after": 179.68945366086453,
+          "adr_before": 179.68945366086453,
+          "level": "Segment",
+          "node": "Corporate",
+          "revenue_after": 245041.02377358783,
+          "revenue_before": 245041.02377358783,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1363.6917402846807,
+          "room_nights_before": 1363.6917402846807,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 138.3002132792655,
+          "adr_before": 138.3002132792655,
+          "level": "Segment",
+          "node": "Group",
+          "revenue_after": 135174.11574296842,
+          "revenue_before": 135174.11574296842,
+          "revenue_delta": 0.0,
+          "room_nights_after": 977.3962927303326,
+          "room_nights_before": 977.3962927303326,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 166.79017387982233,
+          "adr_before": 166.7901738798223,
+          "level": "Segment",
+          "node": "OTA",
+          "revenue_after": 197055.95419397557,
+          "revenue_before": 197055.95419397557,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1181.4602120144123,
+          "room_nights_before": 1181.4602120144125,
+          "room_nights_delta": -2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "title": "Too late to act: Group 90d+ +25% on next month",
+      "segment": "Group",
+      "bucket": "90d+",
+      "demand_pct": 25,
+      "competitor_rate_pct": 0,
+      "total": {
+        "adr_after": 176.49211518479765,
+        "adr_before": 176.49211518479765,
+        "level": "Property",
+        "node": "Total_Property",
+        "revenue_after": 1014936.9781526008,
+        "revenue_before": 1014936.9781526008,
+        "revenue_delta": 0.0,
+        "room_nights_after": 5750.60804891993,
+        "room_nights_before": 5750.60804891993,
+        "room_nights_delta": 0.0
+      },
+      "affected_open_cells": 0,
+      "warning": "No open booking cells match this shock: those lead windows have already passed.",
+      "coherent": true,
+      "occupancy_before": 0.7622519011557498,
+      "occupancy_after": 0.7622519011557498,
+      "segments": [
+        {
+          "adr_after": 196.43363417707332,
+          "adr_before": 196.43363417707332,
+          "level": "Segment",
+          "node": "Transient",
+          "revenue_after": 437665.8844420689,
+          "revenue_before": 437665.8844420689,
+          "revenue_delta": 0.0,
+          "room_nights_after": 2228.0598038905036,
+          "room_nights_before": 2228.0598038905036,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 179.68945366086453,
+          "adr_before": 179.68945366086453,
+          "level": "Segment",
+          "node": "Corporate",
+          "revenue_after": 245041.02377358783,
+          "revenue_before": 245041.02377358783,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1363.6917402846807,
+          "room_nights_before": 1363.6917402846807,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 138.3002132792655,
+          "adr_before": 138.3002132792655,
+          "level": "Segment",
+          "node": "Group",
+          "revenue_after": 135174.11574296842,
+          "revenue_before": 135174.11574296842,
+          "revenue_delta": 0.0,
+          "room_nights_after": 977.3962927303326,
+          "room_nights_before": 977.3962927303326,
+          "room_nights_delta": 0.0
+        },
+        {
+          "adr_after": 166.7901738798223,
+          "adr_before": 166.7901738798223,
+          "level": "Segment",
+          "node": "OTA",
+          "revenue_after": 197055.95419397557,
+          "revenue_before": 197055.95419397557,
+          "revenue_delta": 0.0,
+          "room_nights_after": 1181.4602120144125,
+          "room_nights_before": 1181.4602120144125,
+          "room_nights_delta": 0.0
+        }
+      ]
+    }
+  ]
+}

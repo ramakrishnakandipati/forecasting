@@ -201,6 +201,19 @@ MinT is not ahead everywhere: property ADR is better from the direct base model,
 
 The numbers above come from the default run (seed 42). After retraining with other settings, the tab updates itself but this text does not.
 
+## Presentation and documentation
+
+- [End-to-end flow overview](presentation/END_TO_END_FLOW.md): one-page high-level documentation
+- [Slide deck](presentation/Hierarchical_Forecasting_E2E.pptx): flow, model comparison, metrics, scenarios, glossary
+
+Rebuild after retraining (the deck needs the app screenshots from the Playwright run):
+
+```powershell
+python presentation/analyze_models.py
+python presentation/capture_scenarios.py
+python presentation/build_presentation.py
+```
+
 ## Setup and run (PowerShell)
 
 ```powershell
