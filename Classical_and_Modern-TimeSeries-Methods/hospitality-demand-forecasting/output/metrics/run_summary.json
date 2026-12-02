@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "quick_mode": false,
+  "device": {
+    "cuda_available": true,
+    "device_name": "NVIDIA GeForce RTX 3090",
+    "cuda_version": "13.2",
+    "vram_total_gb": 25.77,
+    "vram_used_gb": 1.3,
+    "torch_allocated_gb": 0.0,
+    "precision": "bf16-mixed",
+    "torch_version": "2.15.0+cu132"
+  },
+  "runtime_seconds": 152.3,
+  "data": {
+    "days": 730,
+    "first_date": "2024-12-02",
+    "last_date": "2026-12-01",
+    "series": 12,
+    "mean_final_occupancy": 0.7963033318519592,
+    "production_holdout_start": "2026-10-07"
+  },
+  "folds": 3,
+  "test_days_per_fold": 60,
+  "unconstraining": {
+    "censored_series_dates": 740,
+    "sellout_property_dates_share": 0.1634703196347032,
+    "iterations": 25,
+    "wmape_observed_vs_truth": 0.22293609671848014,
+    "wmape_em_vs_truth": 0.12529825754116236
+  },
+  "ensemble_weights": {
+    "90": {
+      "nhits": 0.33392584323883057,
+      "tft": 0.31079500913619995,
+      "xgboost": 0.2836838960647583,
+      "mult_pickup": 0.07159534096717834
+    },
+    "60": {
+      "nhits": 0.3345206081867218,
+      "tft": 0.28271520137786865,
+      "xgboost": 0.2881946861743927,
+      "mult_pickup": 0.09456949681043625
+    },
+    "30": {
+      "nhits": 0.318569153547287,
+      "tft": 0.27549460530281067,
+      "xgboost": 0.3150476813316345,
+      "mult_pickup": 0.09088857471942902
+    },
+    "14": {
+      "nhits": 0.27353745698928833,
+      "tft": 0.25280338525772095,
+      "xgboost": 0.2808738350868225,
+      "mult_pickup": 0.19278530776500702
+    },
+    "7": {
+      "nhits": 0.246658056974411,
+      "tft": 0.23853500187397003,
+      "xgboost": 0.2944996953010559,
+      "mult_pickup": 0.22030718624591827
+    }
+  },
+  "lightgbm_device": "cpu"
+}
