@@ -1,0 +1,3 @@
+# intermediate images, rebuilt by build_presentation.py
+assets/crop_*.png
+assets/*_part2.png
