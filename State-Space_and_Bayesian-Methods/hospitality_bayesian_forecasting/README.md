@@ -11,6 +11,9 @@ booking-pace data.
 - **Flask API** with Swagger, a **6-tab Streamlit UI**, and pytest + Playwright tests.
 - An [end-to-end flow](#end-to-end-flow-two-worked-examples) with two worked examples and metrics at every stage.
 
+**Presentation:** [end-to-end deck](presentation/State_Space_Bayesian_Forecasting_E2E.pptx) and
+[high-level flow](presentation/END_TO_END_FLOW.md).
+
 ## Setup
 
 Python 3.12. Native Windows has **no CUDA build of JAX**, so it runs on CPU there. For the GPU use
